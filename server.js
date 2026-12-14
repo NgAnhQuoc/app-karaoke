@@ -121,7 +121,7 @@ app.get('/api/search', async (req, res) => {
 
 app.get('/api/feed', async (req, res) => {
   try {
-    res.json(await getFeed(String(req.query.category || '')));
+    res.json(await getFeed(String(req.query.category || ''), req.query.karaoke !== 'off'));
   } catch (error) {
     res.status(502).json({ error: error.message });
   }

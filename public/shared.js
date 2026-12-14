@@ -246,8 +246,13 @@ function setupSearch(root) {
 
   function showFeed(category) {
     markCategory(category);
-    showList(`/api/feed?category=${category}`, 'Đang tải…', 'Không tải được danh sách');
+    showList(`/api/feed?category=${category}&karaoke=${karaokeToggle?.checked === false ? 'off' : 'on'}`, 'Đang tải…', 'Không tải được danh sách');
   }
+
+  karaokeToggle?.addEventListener('change', () => {
+    if (activeCategory) showFeed(activeCategory);
+    else if (input.value.trim()) form.requestSubmit();
+  });
 
   chips.addEventListener('click', (event) => {
     const chip = event.target.closest('[data-category]');

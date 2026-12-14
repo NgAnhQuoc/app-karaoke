@@ -4,7 +4,7 @@ const SUGGEST_URL = 'https://suggestqueries.google.com/complete/search';
 const MAX_SUGGESTIONS = 8;
 const FEED_CACHE_MS = 30 * 60 * 1000;
 const MAX_FEED_VIDEOS = 30;
-const FEED_QUERIES = {
+const KARAOKE_FEED_QUERIES = {
   featured: ['karaoke nhạc trẻ hot nhất', 'karaoke bolero hay nhất', 'karaoke song ca hay nhất'],
   pop: ['karaoke nhạc trẻ mới nhất {year}'],
   bolero: ['karaoke bolero trữ tình'],
@@ -13,7 +13,17 @@ const FEED_QUERIES = {
   english: ['english karaoke hits'],
   kids: ['karaoke thiếu nhi'],
 };
+const SINGING_FEED_QUERIES = {
+  featured: ['nhạc trẻ hay nhất', 'nhạc bolero hay nhất', 'nhạc song ca hay nhất'],
+  pop: ['nhạc trẻ mới nhất {year}'],
+  bolero: ['nhạc bolero trữ tình'],
+  duet: ['nhạc song ca'],
+  remix: ['nhạc remix'],
+  english: ['english songs hits'],
+  kids: ['nhạc thiếu nhi'],
+};
 const KARAOKE_TITLE_PATTERN = /karaoke|beat/i;
+const NON_SINGING_TITLE_PATTERN = /karaoke/i;
 const feedCache = new Map();
 
 function extractInitialData(html) {
@@ -116,15 +126,18 @@ function interleaveUnique(lists) {
   return [...videos.values()].slice(0, MAX_FEED_VIDEOS);
 }
 
-async function getFeed(category) {
-  const key = Object.hasOwn(FEED_QUERIES, category) ? category : 'featured';
+async function getFeed(category, karaoke) {
+  const queries = karaoke ? KARAOKE_FEED_QUERIES : SINGING_FEED_QUERIES;
+  const name = Object.hasOwn(queries, category) ? category : 'featured';
+  const key = `${karaoke ? 'karaoke' : 'singing'}:${name}`;
+  const isWanted = (video) => (karaoke ? KARAOKE_TITLE_PATTERN.test(video.title) : !NON_SINGING_TITLE_PATTERN.test(video.title));
   const cached = feedCache.get(key);
   if (cached && Date.now() - cached.at < FEED_CACHE_MS) return cached.videos;
   const year = new Date().getFullYear();
-  const outcomes = await Promise.allSettled(FEED_QUERIES[key].map((query) => searchYouTube(query.replace('{year}', year))));
+  const outcomes = await Promise.allSettled(queries[name].map((query) => searchYouTube(query.replace('{year}', year))));
   const lists = outcomes.filter((outcome) => outcome.status === 'fulfilled').map((outcome) => outcome.value);
   if (!lists.length) throw outcomes[0].reason;
-  const videos = interleaveUnique(lists.map((list) => list.filter((video) => KARAOKE_TITLE_PATTERN.test(video.title))));
+  const videos = interleaveUnique(lists.map((list) => list.filter(isWanted)));
   if (videos.length) feedCache.set(key, { at: Date.now(), videos });
   return videos;
 }
