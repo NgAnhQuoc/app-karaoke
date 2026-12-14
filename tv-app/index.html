@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Karaoke</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0d0b1a; color: #fff; font-family: "LG Smart UI", Arial, Helvetica, sans-serif; }
+    .center { position: absolute; top: 50%; left: 10%; width: 80%; text-align: center; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+    .logo { width: 18vh; height: 18vh; }
+    h1 { margin: 2vh 0; font-size: 7vh; }
+    p { margin: 0 0 3vh; font-size: 3.2vh; color: #b9b6c8; }
+    input { width: 50vh; padding: 1.6vh 2vh; border: 0.5vh solid #3a3a3c; border-radius: 1.5vh; background: #1c1c1e; color: #fff; font-size: 4vh; text-align: center; }
+    input:focus { outline: none; border-color: #fff; }
+    button { margin-left: 2vh; padding: 1.8vh 5vh; border: 0.5vh solid transparent; border-radius: 6vh; background: #fa2d48; color: #fff; font-size: 3.6vh; font-weight: bold; }
+    button:focus { outline: none; border-color: #fff; }
+    .status { margin-top: 3vh; min-height: 4vh; font-size: 3vh; color: #ffb3bd; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="center">
+    <img class="logo" src="icon-large.png" alt="">
+    <h1>Karaoke</h1>
+    <div id="form" class="hidden">
+      <p>Nhập địa chỉ IP hiện trên màn hình chờ của app Karaoke trên máy tính</p>
+      <input id="address" type="text" placeholder="192.168.1.10" autocomplete="off">
+      <button id="connect" type="button">Kết nối</button>
+    </div>
+    <div id="status" class="status"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

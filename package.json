@@ -9,7 +9,8 @@
     "desktop": "electron electron/main.js",
     "build:mac": "electron-builder --mac dir --arm64 -c.directories.output='dist/mac/${version}'",
     "release:mac": "electron-builder --mac zip --arm64 --publish never -c.directories.output='dist/mac/${version}'",
-    "release:win": "electron-builder --win nsis --x64 --publish never -c.directories.output='dist/windows/${version}'"
+    "release:win": "electron-builder --win nsis --x64 --publish never -c.directories.output='dist/windows/${version}'",
+    "release:tv": "node scripts/build-tv.js"
   },
   "keywords": [],
   "author": "",
@@ -22,6 +23,7 @@
     "socket.io-client-legacy": "npm:socket.io-client@^2.5.0"
   },
   "devDependencies": {
+    "@webos-tools/cli": "^3.2.6",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0"
   },
