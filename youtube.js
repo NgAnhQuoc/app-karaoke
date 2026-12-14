@@ -1,5 +1,7 @@
 const SEARCH_URL = 'https://www.youtube.com/results';
 const VIDEO_FILTER = 'EgIQAQ%3D%3D';
+const SUGGEST_URL = 'https://suggestqueries.google.com/complete/search';
+const MAX_SUGGESTIONS = 8;
 
 function extractInitialData(html) {
   const marker = 'var ytInitialData = ';
@@ -81,4 +83,12 @@ async function searchYouTube(query) {
   return searchByScraping(query);
 }
 
-module.exports = { searchYouTube };
+async function suggestQueries(query) {
+  const params = new URLSearchParams({ client: 'firefox', ds: 'yt', hl: 'vi', gl: 'VN', ie: 'utf-8', oe: 'utf-8', q: query });
+  const response = await fetch(`${SUGGEST_URL}?${params}`, { signal: AbortSignal.timeout(3000) });
+  if (!response.ok) throw new Error(`YouTube ${response.status}`);
+  const [, suggestions] = await response.json();
+  return suggestions.slice(0, MAX_SUGGESTIONS);
+}
+
+module.exports = { searchYouTube, suggestQueries };

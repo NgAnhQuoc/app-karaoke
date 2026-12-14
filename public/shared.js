@@ -82,6 +82,96 @@ function addSong(song, priority) {
   showToast(priority ? `Đã ưu tiên: ${song.title}` : `Đã thêm: ${song.title}`);
 }
 
+function setupSuggestions(form, input) {
+  const list = document.createElement('div');
+  list.className = 'suggestions';
+  list.setAttribute('role', 'listbox');
+  list.hidden = true;
+  form.querySelector('.search-row').appendChild(list);
+  let suggestions = [];
+  let activeIndex = -1;
+  let typedKeyword = '';
+  let requestId = 0;
+  let timer = null;
+
+  function close() {
+    clearTimeout(timer);
+    requestId += 1;
+    list.hidden = true;
+    activeIndex = -1;
+  }
+
+  function highlight(suggestion) {
+    if (!suggestion.toLowerCase().startsWith(typedKeyword.toLowerCase())) return escapeHtml(suggestion);
+    return `${escapeHtml(suggestion.slice(0, typedKeyword.length))}<b>${escapeHtml(suggestion.slice(typedKeyword.length))}</b>`;
+  }
+
+  function render() {
+    list.innerHTML = suggestions.map((suggestion, index) => `
+      <button type="button" class="suggestion ${index === activeIndex ? 'active' : ''}" role="option" aria-selected="${index === activeIndex}" tabindex="-1" data-index="${index}">
+        ${icon('search')}<span>${highlight(suggestion)}</span>
+      </button>`).join('');
+    list.hidden = !suggestions.length;
+  }
+
+  async function load() {
+    const keyword = input.value.trim();
+    if (!keyword) return close();
+    requestId += 1;
+    const currentRequest = requestId;
+    try {
+      const response = await fetch(`/api/suggest?q=${encodeURIComponent(keyword)}`);
+      const received = await response.json();
+      if (currentRequest !== requestId || document.activeElement !== input) return;
+      typedKeyword = keyword;
+      suggestions = received;
+      activeIndex = -1;
+      render();
+    } catch {
+      close();
+    }
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!input.value.trim()) return close();
+    timer = setTimeout(load, 200);
+  }
+
+  function choose(index) {
+    input.value = suggestions[index];
+    close();
+    form.requestSubmit();
+  }
+
+  input.addEventListener('input', schedule);
+  input.addEventListener('focus', schedule);
+  input.addEventListener('blur', close);
+  input.addEventListener('keydown', (event) => {
+    if (list.hidden || event.isComposing) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      const optionCount = suggestions.length + 1;
+      activeIndex = (activeIndex + 1 + step + optionCount) % optionCount - 1;
+      input.value = activeIndex === -1 ? typedKeyword : suggestions[activeIndex];
+      render();
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    }
+  });
+  list.addEventListener('mousedown', (event) => event.preventDefault());
+  list.addEventListener('click', (event) => {
+    const option = event.target.closest('[data-index]');
+    if (option) choose(Number(option.dataset.index));
+  });
+  form.addEventListener('submit', close);
+}
+
 function setupSearch(root) {
   const form = root.querySelector('.search-form');
   const input = root.querySelector('.search-input');
@@ -101,6 +191,8 @@ function setupSearch(root) {
     karaokeToggle.checked = localStorage.getItem('karaokeMode') !== 'off';
     karaokeToggle.addEventListener('change', () => localStorage.setItem('karaokeMode', karaokeToggle.checked ? 'on' : 'off'));
   }
+
+  setupSuggestions(form, input);
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();

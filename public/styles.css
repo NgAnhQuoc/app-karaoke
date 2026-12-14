@@ -129,7 +129,24 @@ input[type="text"]:focus, input[type="search"]:focus { background: var(--fill-ho
 input[type="search"]::-webkit-search-decoration { display: none; }
 
 .search-form { display: flex; flex-direction: column; gap: 10px; }
-.search-row { display: flex; gap: 8px; align-items: center; }
+.search-row { position: relative; display: flex; gap: 8px; align-items: center; }
+.suggestions {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  z-index: 30;
+  padding: 6px 0;
+  border-radius: var(--radius);
+  background: var(--bg-elevated-2);
+  box-shadow: 0 0 0 .5px var(--glass-border), 0 16px 40px rgba(0, 0, 0, .55);
+}
+.suggestions[hidden] { display: none; }
+.suggestion { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 6px 14px; border: none; background: none; color: var(--label); font: inherit; font-size: 15px; font-weight: 400; text-align: left; cursor: pointer; }
+.suggestion:hover, .suggestion.active { background: var(--fill-hover); }
+.suggestion .sf-icon { width: 15px; height: 15px; flex-shrink: 0; color: var(--label-3); }
+.suggestion span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.suggestion b { font-weight: 700; }
 .search-row .btn { min-height: 38px; }
 .search-field { position: relative; flex: 1; }
 .search-field .sf-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--label-3); pointer-events: none; }

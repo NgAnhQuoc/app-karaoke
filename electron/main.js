@@ -6,6 +6,7 @@ const { ElectronBlocker } = require('@ghostery/adblocker-electron');
 if (app.isPackaged) process.env.KARAOKE_DATA_DIR = app.getPath('userData');
 
 const { startServer, PORT } = require('../server');
+const { checkForUpdates } = require('./updater');
 
 const APP_ICON = path.join(__dirname, '..', 'public', 'icon-512.png');
 const MAC_DOCK_ICON = path.join(__dirname, '..', 'public', 'icon-macos.png');
@@ -76,6 +77,7 @@ function createWindow() {
   });
   window.on('leave-full-screen', () => window.webContents.send('karaoke:fullscreen-changed', false));
   window.loadURL(`http://localhost:${PORT}/?autostart`);
+  return window;
 }
 
 ipcMain.on('karaoke:set-fullscreen', (event, isFullscreen) => {
@@ -87,7 +89,7 @@ app.whenReady().then(async () => {
   session.defaultSession.registerPreloadScript({ type: 'frame', filePath: YOUTUBE_PRELOAD });
   await ensureServer();
   await enableAdBlocker();
-  createWindow();
+  checkForUpdates(createWindow());
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
