@@ -2,6 +2,18 @@ const SEARCH_URL = 'https://www.youtube.com/results';
 const VIDEO_FILTER = 'EgIQAQ%3D%3D';
 const SUGGEST_URL = 'https://suggestqueries.google.com/complete/search';
 const MAX_SUGGESTIONS = 8;
+const FEED_CACHE_MS = 30 * 60 * 1000;
+const MAX_FEED_VIDEOS = 30;
+const FEED_QUERIES = {
+  featured: ['karaoke nhạc trẻ hot nhất', 'karaoke bolero hay nhất', 'karaoke song ca hay nhất'],
+  pop: ['karaoke nhạc trẻ mới nhất'],
+  bolero: ['karaoke bolero trữ tình'],
+  duet: ['karaoke song ca'],
+  remix: ['karaoke remix'],
+  english: ['english karaoke hits'],
+  kids: ['karaoke thiếu nhi'],
+};
+const feedCache = new Map();
 
 function extractInitialData(html) {
   const marker = 'var ytInitialData = ';
@@ -91,4 +103,28 @@ async function suggestQueries(query) {
   return suggestions.slice(0, MAX_SUGGESTIONS);
 }
 
-module.exports = { searchYouTube, suggestQueries };
+function interleaveUnique(lists) {
+  const videos = new Map();
+  const longest = Math.max(0, ...lists.map((list) => list.length));
+  for (let index = 0; index < longest; index += 1) {
+    for (const list of lists) {
+      const video = list[index];
+      if (video && !videos.has(video.id)) videos.set(video.id, video);
+    }
+  }
+  return [...videos.values()].slice(0, MAX_FEED_VIDEOS);
+}
+
+async function getFeed(category) {
+  const key = Object.hasOwn(FEED_QUERIES, category) ? category : 'featured';
+  const cached = feedCache.get(key);
+  if (cached && Date.now() - cached.at < FEED_CACHE_MS) return cached.videos;
+  const outcomes = await Promise.allSettled(FEED_QUERIES[key].map(searchYouTube));
+  const lists = outcomes.filter((outcome) => outcome.status === 'fulfilled').map((outcome) => outcome.value);
+  if (!lists.length) throw outcomes[0].reason;
+  const videos = interleaveUnique(lists);
+  if (videos.length) feedCache.set(key, { at: Date.now(), videos });
+  return videos;
+}
+
+module.exports = { searchYouTube, suggestQueries, getFeed };

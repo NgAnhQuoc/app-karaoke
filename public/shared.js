@@ -82,6 +82,16 @@ function addSong(song, priority) {
   showToast(priority ? `Đã ưu tiên: ${song.title}` : `Đã thêm: ${song.title}`);
 }
 
+const FEED_CATEGORIES = [
+  ['featured', 'Đề xuất'],
+  ['pop', 'Nhạc trẻ'],
+  ['bolero', 'Bolero'],
+  ['duet', 'Song ca'],
+  ['remix', 'Remix'],
+  ['english', 'Tiếng Anh'],
+  ['kids', 'Thiếu nhi'],
+];
+
 function setupSuggestions(form, input) {
   const list = document.createElement('div');
   list.className = 'suggestions';
@@ -194,22 +204,67 @@ function setupSearch(root) {
 
   setupSuggestions(form, input);
 
-  form.addEventListener('submit', async (event) => {
+  const chips = document.createElement('div');
+  chips.className = 'feed-chips';
+  chips.innerHTML = FEED_CATEGORIES.map(([category, label]) => `<button type="button" class="chip" data-category="${category}">${label}</button>`).join('');
+  results.before(chips);
+  let listRequestId = 0;
+  let activeCategory = null;
+
+  function markCategory(category) {
+    activeCategory = category;
+    chips.querySelectorAll('.chip').forEach((chip) => {
+      const isActive = chip.dataset.category === category;
+      chip.classList.toggle('active', isActive);
+      chip.setAttribute('aria-pressed', isActive);
+    });
+  }
+
+  async function showList(url, loadingText, errorText) {
+    listRequestId += 1;
+    const requestId = listRequestId;
+    currentResults = [];
+    results.innerHTML = `<div class="empty"><span class="spinner" aria-hidden="true"></span>${loadingText}</div>`;
+    try {
+      const response = await fetch(url);
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error);
+      if (requestId !== listRequestId) return;
+      currentResults = body;
+      renderResults();
+    } catch (error) {
+      if (requestId !== listRequestId) return;
+      results.innerHTML = `<div class="empty">${errorText}: ${escapeHtml(error.message)}</div>`;
+    }
+  }
+
+  function showFeed(category) {
+    markCategory(category);
+    showList(`/api/feed?category=${category}`, 'Đang tải…', 'Không tải được danh sách');
+  }
+
+  chips.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-category]');
+    if (!chip) return;
+    input.value = '';
+    showFeed(chip.dataset.category);
+  });
+
+  input.addEventListener('input', () => {
+    if (!input.value && !activeCategory) showFeed('featured');
+  });
+
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
     const keyword = input.value.trim();
     if (!keyword) return;
     const query = karaokeToggle?.checked && !/karaoke/i.test(keyword) ? `${keyword} karaoke` : keyword;
-    results.innerHTML = '<div class="empty"><span class="spinner" aria-hidden="true"></span>Đang tìm…</div>';
     input.blur();
-    try {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-      if (!response.ok) throw new Error((await response.json()).error);
-      currentResults = await response.json();
-      renderResults();
-    } catch (error) {
-      results.innerHTML = `<div class="empty">Lỗi tìm kiếm: ${escapeHtml(error.message)}</div>`;
-    }
+    markCategory(null);
+    showList(`/api/search?q=${encodeURIComponent(query)}`, 'Đang tìm…', 'Lỗi tìm kiếm');
   });
+
+  showFeed('featured');
 
   function renderFavorites() {
     const favorites = latestState.favorites || [];

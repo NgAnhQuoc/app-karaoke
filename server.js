@@ -6,7 +6,7 @@ const crypto = require('crypto');
 const express = require('express');
 const QRCode = require('qrcode');
 const { Server } = require('socket.io');
-const { searchYouTube, suggestQueries } = require('./youtube');
+const { searchYouTube, suggestQueries, getFeed } = require('./youtube');
 
 const PORT = Number(process.env.PORT) || 3000;
 const STATE_FILE = path.join(process.env.KARAOKE_DATA_DIR || path.join(__dirname, 'data'), 'state.json');
@@ -114,6 +114,14 @@ app.get('/api/search', async (req, res) => {
   if (!query) return res.json([]);
   try {
     res.json(await searchYouTube(query));
+  } catch (error) {
+    res.status(502).json({ error: error.message });
+  }
+});
+
+app.get('/api/feed', async (req, res) => {
+  try {
+    res.json(await getFeed(String(req.query.category || '')));
   } catch (error) {
     res.status(502).json({ error: error.message });
   }
