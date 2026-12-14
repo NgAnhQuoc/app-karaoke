@@ -8,46 +8,45 @@
   <link rel="stylesheet" href="/tv.css">
 </head>
 <body>
-  <div id="player-box"><div id="player"></div></div>
-
-  <div id="cover" class="layer hidden">
-    <div class="center">
-      <div id="cover-status" class="cover-status"></div>
-      <div id="cover-title" class="cover-title"></div>
+  <div class="stage">
+    <div class="video-frame">
+      <div id="player"></div>
+      <div id="cover" class="cover hidden">
+        <img id="cover-art" class="cover-art" alt="">
+        <div class="center">
+          <div id="cover-status" class="cover-status"></div>
+          <div id="cover-title" class="cover-title"></div>
+        </div>
+      </div>
+      <div id="hud-title" class="hud-title hidden"></div>
+      <div id="flash" class="flash hidden"></div>
+      <div id="idle" class="idle">
+        <div class="center">
+          <h1>Karaoke</h1>
+          <p>Quét mã bằng camera điện thoại để chọn bài</p>
+          <img id="qr" class="qr" alt="">
+          <div id="remote-url" class="url"></div>
+        </div>
+      </div>
     </div>
+    <div class="up-next"><span class="up-next-label">Tiếp theo</span><span id="next-text"></span></div>
   </div>
 
-  <div id="idle" class="layer">
+  <div id="start" class="overlay">
     <div class="center">
+      <img class="overlay-logo" src="/apple-touch-icon.png" alt="">
       <h1>Karaoke</h1>
-      <p class="hint">Quét mã bằng camera điện thoại để chọn bài</p>
-      <div class="qr-box"><img id="qr" alt=""></div>
-      <p id="remote-url" class="url"></p>
+      <p>Bấm OK trên điều khiển để bắt đầu</p>
+      <button id="start-button" class="btn" type="button"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z" fill="currentColor"/></svg>Bắt đầu hát</button>
     </div>
   </div>
 
-  <div id="bar" class="bar">
-    <span class="bar-label">Tiếp theo</span><span id="next-text" class="bar-text"></span>
-  </div>
-
-  <div id="now" class="now hidden"><span id="now-text"></span></div>
-
-  <div id="flash" class="flash hidden"></div>
-
-  <div id="start" class="layer overlay">
+  <div id="standby" class="overlay hidden">
     <div class="center">
-      <img class="logo" src="/icon-192.png" alt="">
-      <h1>Karaoke</h1>
-      <p class="hint">Bấm OK trên điều khiển để bắt đầu</p>
-      <button id="start-button" class="button" type="button">Bắt đầu hát</button>
-    </div>
-  </div>
-
-  <div id="standby" class="layer overlay hidden">
-    <div class="center">
+      <div class="overlay-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
       <h1>Đang phát ở màn hình khác</h1>
-      <p class="hint">Chỉ một màn hình được phát cùng lúc để tiếng không bị đè lên nhau</p>
-      <button id="claim-button" class="button" type="button">Phát ở tivi này</button>
+      <p>Chỉ một màn hình được phát cùng lúc để tránh tiếng bị đè lên nhau</p>
+      <button id="claim-button" class="btn" type="button">Phát ở đây</button>
     </div>
   </div>
 

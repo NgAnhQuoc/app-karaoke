@@ -1,6 +1,16 @@
 (function () {
   var SEEK_STEP_SECONDS = 10;
-  var INFO_VISIBLE_MS = 6000;
+  var INFO_VISIBLE_MS = 4000;
+  var DESIGN_WIDTH = 1280;
+  var DESIGN_HEIGHT = 760;
+  var ICONS = {
+    play: '<path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z" fill="currentColor" stroke="none"/>',
+    pause: '<rect x="6" y="4.5" width="4" height="15" rx="1.3" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1.3" fill="currentColor" stroke="none"/>',
+    next: '<path d="M4.5 5.6v12.8a1 1 0 0 0 1.53.85l9.6-6.4a1 1 0 0 0 0-1.7l-9.6-6.4A1 1 0 0 0 4.5 5.6z" fill="currentColor" stroke="none"/><path d="M19 5v14"/>',
+    replay: '<path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/>',
+    back10: '<path d="M12 4a8 8 0 1 1-7.4 4.9"/><path d="M8.5 2 4.6 4.6 7.6 8"/><text x="12.2" y="15.6" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">10</text>',
+    forward10: '<path d="M12 4a8 8 0 1 0 7.4 4.9"/><path d="M15.5 2l3.9 2.6-3 3.4"/><text x="11.8" y="15.6" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="Arial">10</text>'
+  };
   var PLAYER_LOAD_TIMEOUT_MS = 20000;
   var VIDEO_START_TIMEOUT_MS = 25000;
   var KEY = {
@@ -67,8 +77,8 @@
   var coverStatus = byId('cover-status');
   var coverTitle = byId('cover-title');
   var nextText = byId('next-text');
-  var nowBox = byId('now');
-  var nowText = byId('now-text');
+  var coverArt = byId('cover-art');
+  var hudTitle = byId('hud-title');
   var flash = byId('flash');
   var toast = byId('toast');
 
@@ -77,15 +87,28 @@
     else if (!/\bhidden\b/.test(element.className)) element.className += ' hidden';
   }
 
-  function setBodyClass(name, enabled) {
-    var classes = document.body.className.split(/\s+/);
+  function setClass(element, name, enabled) {
+    var classes = element.className.split(/\s+/);
     var result = [];
     for (var i = 0; i < classes.length; i += 1) {
       if (classes[i] && classes[i] !== name) result.push(classes[i]);
     }
     if (enabled) result.push(name);
-    document.body.className = result.join(' ');
+    element.className = result.join(' ');
   }
+
+  function setText(element, text) {
+    element.innerHTML = '';
+    element.appendChild(document.createTextNode(text));
+  }
+
+  function scaleToScreen() {
+    var scale = Math.min(window.innerHeight / DESIGN_HEIGHT, window.innerWidth / DESIGN_WIDTH);
+    document.documentElement.style.fontSize = Math.max(8, 16 * scale) + 'px';
+  }
+
+  scaleToScreen();
+  window.addEventListener('resize', scaleToScreen);
 
   function showToast(message) {
     toast.innerHTML = '';
@@ -97,9 +120,8 @@
     toastTimer = setTimeout(function () { show(toast, false); }, 4000);
   }
 
-  function flashText(text) {
-    flash.innerHTML = '';
-    flash.appendChild(document.createTextNode(text));
+  function flashIcon(name) {
+    flash.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICONS[name] + '</svg>';
     show(flash, true);
     clearTimeout(flashTimer);
     flashTimer = setTimeout(function () { show(flash, false); }, 1200);
@@ -110,34 +132,37 @@
   }
 
   function showInfo() {
-    setBodyClass('show-info', true);
-    show(nowBox, Boolean(latestState.nowPlaying));
+    var song = latestState.nowPlaying;
+    if (!song) return show(hudTitle, false);
+    setText(hudTitle, songLabel(song));
+    show(hudTitle, true);
     clearTimeout(infoTimer);
-    infoTimer = setTimeout(function () {
-      setBodyClass('show-info', false);
-      show(nowBox, false);
-    }, INFO_VISIBLE_MS);
+    infoTimer = setTimeout(function () { show(hudTitle, false); }, INFO_VISIBLE_MS);
   }
 
   function renderBar(state) {
     var next = state.queue && state.queue[0];
     nextText.innerHTML = '';
-    nextText.appendChild(document.createTextNode(next ? songLabel(next) : 'Hàng đợi trống, quét mã QR để thêm bài'));
-    nowText.innerHTML = '';
-    if (state.nowPlaying) nowText.appendChild(document.createTextNode('Đang hát: ' + songLabel(state.nowPlaying)));
+    if (!next) return setText(nextText, 'Hàng đợi trống, quét mã QR để thêm bài');
+    var title = document.createElement('b');
+    title.appendChild(document.createTextNode(next.title));
+    nextText.appendChild(title);
+    if (next.requestedBy) nextText.appendChild(document.createTextNode('  ·  ' + next.requestedBy));
   }
 
   function setIdle(isIdle) {
     show(idle, isIdle);
-    setBodyClass('playing', !isIdle);
-    if (isIdle) show(cover, false);
+    if (isIdle) {
+      show(cover, false);
+      show(hudTitle, false);
+    }
   }
 
-  function showCover(status, title) {
-    coverStatus.innerHTML = '';
-    coverStatus.appendChild(document.createTextNode(status));
-    coverTitle.innerHTML = '';
-    coverTitle.appendChild(document.createTextNode(title));
+  function showCover(status, song, isPaused) {
+    setText(coverStatus, status);
+    setText(coverTitle, song.title);
+    if (coverArt.getAttribute('src') !== song.thumbnail) coverArt.src = song.thumbnail;
+    setClass(cover, 'paused', isPaused);
     show(cover, true);
   }
 
@@ -190,7 +215,7 @@
     if (song.entryId !== loadedEntryId) {
       loadedEntryId = song.entryId;
       startedEntryId = null;
-      showCover(song.requestedBy ? 'Chuẩn bị hát · ' + song.requestedBy : 'Chuẩn bị hát', song.title);
+      showCover(song.requestedBy ? 'Chuẩn bị hát · ' + song.requestedBy : 'Chuẩn bị hát', song, false);
       var resumeAt = lastKnownProgress && lastKnownProgress.entryId === song.entryId ? lastKnownProgress.time : 0;
       player.loadVideoById({ videoId: song.id, startSeconds: resumeAt });
       watchVideoStart(song.entryId);
@@ -220,7 +245,7 @@
       socket.emit('playerStatus', false);
     }
     if (event.data === YT.PlayerState.PAUSED) {
-      if (song && startedEntryId === loadedEntryId) showCover('Tạm dừng', song.title);
+      if (song && startedEntryId === loadedEntryId) showCover('Tạm dừng', song, true);
       socket.emit('playerStatus', true);
     }
     if (event.data === YT.PlayerState.ENDED && loadedEntryId) socket.emit('ended', loadedEntryId);
@@ -326,7 +351,7 @@
     var target = Math.max(0, Math.min(duration - 0.5, player.getCurrentTime() + seconds));
     player.seekTo(target, true);
     setTimeout(reportProgress, 400);
-    flashText(seconds < 0 ? '« ' + Math.abs(seconds) + ' giây' : Math.abs(seconds) + ' giây »');
+    flashIcon(seconds < 0 ? 'back10' : 'forward10');
   }
 
   function reportProgress() {
@@ -348,13 +373,13 @@
   function togglePause() {
     if (!latestState.nowPlaying) return;
     socket.emit('togglePause');
-    flashText(latestState.paused ? 'Phát' : 'Tạm dừng');
+    flashIcon(latestState.paused ? 'play' : 'pause');
   }
 
   function skipToNext() {
     if (!latestState.queue.length) return;
     socket.emit('next');
-    flashText('Qua bài');
+    flashIcon('next');
   }
 
   function isOverlayOpen() {
@@ -369,7 +394,10 @@
     else if (code === KEY.left || code === KEY.rewind) seekBy(-SEEK_STEP_SECONDS);
     else if (code === KEY.right || code === KEY.fastForward) seekBy(SEEK_STEP_SECONDS);
     else if (code === KEY.channelUp || code === KEY.green) skipToNext();
-    else if (code === KEY.red) socket.emit('replay');
+    else if (code === KEY.red) {
+      socket.emit('replay');
+      flashIcon('replay');
+    }
     else handled = false;
     if (handled && event.preventDefault) event.preventDefault();
     showInfo();
