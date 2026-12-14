@@ -30,6 +30,21 @@
 - Node.js 18 trở lên ([nodejs.org](https://nodejs.org))
 - Máy tính và điện thoại dùng chung một mạng WiFi (nếu muốn chọn bài bằng điện thoại)
 
+## Cài Karaoke trên Mac (từ file .dmg)
+
+Bản Mac chỉ chạy trên máy chip Apple (M1 trở lên). App chưa được Apple xác thực nên lần mở đầu tiên cần cho phép thủ công.
+
+1. Mở file `.dmg`, kéo **Karaoke** vào **Applications**.
+2. Mở Karaoke. Khi hiện cảnh báo, bấm **Done** (đừng bấm Move to Trash).
+3. Vào **menu Apple → System Settings → Privacy & Security**, kéo xuống dưới, bấm **Open Anyway** cạnh tên Karaoke.
+4. Nhập mật khẩu máy. Từ lần sau mở bình thường.
+
+Nếu báo "Karaoke is damaged" hoặc không có nút Open Anyway, mở **Terminal**, dán lệnh này rồi mở lại app:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Karaoke.app
+```
+
 ## Cài đặt
 
 ```bash
