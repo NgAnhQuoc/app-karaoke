@@ -8,7 +8,7 @@ const QRCode = require('qrcode');
 const { Server } = require('socket.io');
 const { searchYouTube, suggestQueries, getFeed } = require('./youtube');
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 5329;
 const STATE_FILE = path.join(process.env.KARAOKE_DATA_DIR || path.join(__dirname, 'data'), 'state.json');
 
 const app = express();

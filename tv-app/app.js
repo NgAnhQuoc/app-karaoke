@@ -1,6 +1,6 @@
 (function () {
   var STORAGE_KEY = 'karaokeServer';
-  var DEFAULT_PORT = '3000';
+  var DEFAULT_PORT = '5329';
   var CHECK_TIMEOUT_MS = 5000;
 
   var form = document.getElementById('form');

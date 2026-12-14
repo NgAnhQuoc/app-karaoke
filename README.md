@@ -59,12 +59,12 @@ Hai file này tự chạy `npm install` nếu chưa cài, rồi mở app desktop
 npm start
 ```
 
-Sau đó mở `http://localhost:3000`. Cách này **không chặn quảng cáo**.
+Sau đó mở `http://localhost:5329`. Cách này **không chặn quảng cáo**.
 
 ## Chọn bài bằng điện thoại (iOS / Android)
 
 1. Kết nối điện thoại vào cùng mạng WiFi với máy tính.
-2. Quét mã QR trên màn hình phát, hoặc mở `http://<IP-máy-tính>:3000/remote`.
+2. Quét mã QR trên màn hình phát, hoặc mở `http://<IP-máy-tính>:5329/remote`.
 3. Để dùng như một app:
    - iOS: Safari → Chia sẻ → **Thêm vào MH chính**
    - Android: Chrome → menu → **Cài đặt ứng dụng**
@@ -87,7 +87,7 @@ Nếu Windows hỏi cấp quyền mạng cho Node.js, hãy chọn **Cho phép** 
 
 ## Phát trên Smart TV (LG, Samsung, Sony...)
 1. Tivi kết nối cùng WiFi với máy tính đang mở app Karaoke.
-2. Mở trình duyệt trên tivi, gõ `http://<IP-máy-tính>:3000` (tivi tự chuyển sang trang `/tv`).
+2. Mở trình duyệt trên tivi, gõ `http://<IP-máy-tính>:5329` (tivi tự chuyển sang trang `/tv`).
 3. Bấm OK để bắt đầu, chọn bài bằng điện thoại.
 
 Phím điều khiển: OK / Play / Pause để dừng hoặc phát, trái / phải tua 10 giây, Channel Up hoặc nút xanh lá để qua bài, nút đỏ để hát lại.
@@ -107,7 +107,7 @@ YouTube hay thay đổi cách chèn quảng cáo nên đôi khi quảng cáo v�
 
 | Biến môi trường | Mặc định | Mô tả |
 | --- | --- | --- |
-| `PORT` | `3000` | Cổng chạy server |
+| `PORT` | `5329` | Cổng chạy server |
 | `YOUTUBE_API_KEY` | (không có) | Tìm bài bằng YouTube Data API v3 thay vì đọc trang tìm kiếm của YouTube |
 | `KARAOKE_DATA_DIR` | `./data` | Thư mục lưu `state.json` (app đã đóng gói dùng thư mục `userData` của Electron) |
 
