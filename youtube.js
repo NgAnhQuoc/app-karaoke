@@ -6,13 +6,14 @@ const FEED_CACHE_MS = 30 * 60 * 1000;
 const MAX_FEED_VIDEOS = 30;
 const FEED_QUERIES = {
   featured: ['karaoke nhạc trẻ hot nhất', 'karaoke bolero hay nhất', 'karaoke song ca hay nhất'],
-  pop: ['karaoke nhạc trẻ mới nhất'],
+  pop: ['karaoke nhạc trẻ mới nhất {year}'],
   bolero: ['karaoke bolero trữ tình'],
   duet: ['karaoke song ca'],
   remix: ['karaoke remix'],
   english: ['english karaoke hits'],
   kids: ['karaoke thiếu nhi'],
 };
+const KARAOKE_TITLE_PATTERN = /karaoke|beat/i;
 const feedCache = new Map();
 
 function extractInitialData(html) {
@@ -119,10 +120,11 @@ async function getFeed(category) {
   const key = Object.hasOwn(FEED_QUERIES, category) ? category : 'featured';
   const cached = feedCache.get(key);
   if (cached && Date.now() - cached.at < FEED_CACHE_MS) return cached.videos;
-  const outcomes = await Promise.allSettled(FEED_QUERIES[key].map(searchYouTube));
+  const year = new Date().getFullYear();
+  const outcomes = await Promise.allSettled(FEED_QUERIES[key].map((query) => searchYouTube(query.replace('{year}', year))));
   const lists = outcomes.filter((outcome) => outcome.status === 'fulfilled').map((outcome) => outcome.value);
   if (!lists.length) throw outcomes[0].reason;
-  const videos = interleaveUnique(lists);
+  const videos = interleaveUnique(lists.map((list) => list.filter((video) => KARAOKE_TITLE_PATTERN.test(video.title))));
   if (videos.length) feedCache.set(key, { at: Date.now(), videos });
   return videos;
 }

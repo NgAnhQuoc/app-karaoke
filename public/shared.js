@@ -84,7 +84,7 @@ function addSong(song, priority) {
 
 const FEED_CATEGORIES = [
   ['featured', 'Đề xuất'],
-  ['pop', 'Nhạc trẻ'],
+  ['pop', `Nhạc trẻ ${new Date().getFullYear()}`],
   ['bolero', 'Bolero'],
   ['duet', 'Song ca'],
   ['remix', 'Remix'],
@@ -223,17 +223,23 @@ function setupSearch(root) {
   async function showList(url, loadingText, errorText) {
     listRequestId += 1;
     const requestId = listRequestId;
-    currentResults = [];
-    results.innerHTML = `<div class="empty"><span class="spinner" aria-hidden="true"></span>${loadingText}</div>`;
+    if (currentResults.length) {
+      results.classList.add('loading');
+    } else {
+      results.innerHTML = `<div class="empty"><span class="spinner" aria-hidden="true"></span>${loadingText}</div>`;
+    }
     try {
       const response = await fetch(url);
       const body = await response.json();
       if (!response.ok) throw new Error(body.error);
       if (requestId !== listRequestId) return;
       currentResults = body;
+      results.classList.remove('loading');
       renderResults();
     } catch (error) {
       if (requestId !== listRequestId) return;
+      currentResults = [];
+      results.classList.remove('loading');
       results.innerHTML = `<div class="empty">${errorText}: ${escapeHtml(error.message)}</div>`;
     }
   }
