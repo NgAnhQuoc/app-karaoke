@@ -1,0 +1,43 @@
+{
+  "name": "app-karaoke",
+  "version": "1.0.0",
+  "description": "",
+  "main": "electron/main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "desktop": "electron electron/main.js",
+    "build:mac": "electron-builder --mac dir --arm64"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "local.karaoke.app",
+    "productName": "Karaoke",
+    "files": [
+      "server.js",
+      "youtube.js",
+      "electron/**",
+      "public/**",
+      "package.json"
+    ],
+    "mac": {
+      "icon": "public/icon-macos.png",
+      "identity": "-",
+      "category": "public.app-category.music",
+      "hardenedRuntime": false
+    }
+  },
+  "productName": "Karaoke"
+}

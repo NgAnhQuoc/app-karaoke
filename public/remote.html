@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Karaoke Remote</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Karaoke">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="remote" id="remote">
+    <header>
+      <h1><img src="/favicon-32.png" alt="">Karaoke</h1>
+      <div class="tabs segmented">
+        <button class="tab active" data-tab="search"><i data-icon="search"></i>Chọn bài</button>
+        <button class="tab" data-tab="queue"><i data-icon="list"></i>Hàng đợi <span class="tab-count queue-count">0</span></button>
+        <button class="tab" data-tab="favorites"><i data-icon="heart"></i>Yêu thích</button>
+      </div>
+    </header>
+    <main>
+      <section class="panel" data-panel="search">
+        <form class="search-form">
+          <div class="search-row">
+            <div class="search-field"><i data-icon="search"></i><input class="search-input" type="search" placeholder="Bài hát, ca sĩ" autocomplete="off" enterkeyhint="search" aria-label="Tìm bài hát"></div>
+            <button class="btn primary" type="submit">Tìm</button>
+          </div>
+          <div class="search-options">
+            <label class="switch"><input type="checkbox" class="karaoke-toggle" checked><span class="switch-track"><span class="switch-thumb"></span></span><span class="switch-label">Karaoke</span></label>
+            <input class="singer-name" type="text" placeholder="Tên bạn (tuỳ chọn)">
+          </div>
+        </form>
+        <div class="search-results"><div class="empty">Nhập tên bài để tìm trên YouTube</div></div>
+      </section>
+
+      <section class="panel" data-panel="favorites" hidden>
+        <div class="favorite-list"></div>
+      </section>
+
+      <section class="panel" data-panel="queue" hidden>
+        <div class="section-title"><span>Đang phát</span> <button class="text-btn" id="previewToggle">Xem video</button></div>
+        <div class="preview" id="preview" hidden><div id="previewPlayer"></div></div>
+        <div class="now-playing"></div>
+        <div class="controls transport">
+          <button class="transport-btn" data-control="replay" aria-label="Hát lại"><i data-icon="replay"></i></button>
+          <button class="transport-btn" data-seek="-10" aria-label="Lùi 10 giây"><i data-icon="back10"></i></button>
+          <button class="transport-btn main" data-control="togglePause" aria-label="Phát hoặc tạm dừng"><i data-icon="pause"></i></button>
+          <button class="transport-btn" data-seek="10" aria-label="Tới 10 giây"><i data-icon="forward10"></i></button>
+          <button class="transport-btn" data-control="next" aria-label="Qua bài"><i data-icon="next"></i></button>
+        </div>
+        <div class="remote-volume">
+          <button class="plain-icon" id="remoteMute" aria-label="Tắt tiếng"><i data-icon="speaker"></i></button>
+          <input type="range" id="remoteVolume" min="0" max="100" step="1" value="100" aria-label="Âm lượng">
+          <span id="remoteVolumeValue">100</span>
+        </div>
+        <div class="section-title"><span>Tiếp theo</span> <button class="text-btn danger" data-control="clear">Xoá hết</button></div>
+        <div class="queue-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/icons.js"></script>
+  <script src="/shared.js"></script>
+  <script src="/remote.js"></script>
+  <script src="/tooltip.js"></script>
+</body>
+</html>
