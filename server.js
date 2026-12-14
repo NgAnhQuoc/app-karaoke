@@ -13,7 +13,9 @@ const STATE_FILE = path.join(process.env.KARAOKE_DATA_DIR || path.join(__dirname
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { allowEIO3: true });
+const TV_BROWSER_PATTERN = /Web0S|webOS|NetCast|SmartTV|SMART-TV|Tizen|HbbTV|BRAVIA|AFT[A-Z]|GoogleTV|Android TV/i;
+const LEGACY_SOCKET_CLIENT = require.resolve('socket.io-client-legacy/dist/socket.io.js');
 
 function readSavedState() {
   try {
@@ -91,6 +93,14 @@ function getLanAddress() {
   return 'localhost';
 }
 
+app.get('/', (req, res, next) => {
+  if (TV_BROWSER_PATTERN.test(req.get('user-agent') || '') && !('desktop' in req.query)) return res.redirect('/tv');
+  next();
+});
+
+app.get('/tv', (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, 'public', 'tv.html')));
+app.get('/tv/socket.io.js', (req, res) => res.sendFile(LEGACY_SOCKET_CLIENT));
+
 app.use(express.static(path.join(__dirname, 'public'), {
   etag: false,
   lastModified: false,
@@ -126,6 +136,7 @@ app.get('/api/connect-info', async (req, res) => {
 });
 
 io.on('connection', (socket) => {
+  socket.emit('hello', socket.id);
   socket.emit('state', state);
   socket.emit('activePlayer', activePlayerId);
   if (lastProgress) socket.emit('progress', lastProgress);

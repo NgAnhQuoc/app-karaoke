@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karaoke TV</title>
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="stylesheet" href="/tv.css">
+</head>
+<body>
+  <div id="player-box"><div id="player"></div></div>
+
+  <div id="cover" class="layer hidden">
+    <div class="center">
+      <div id="cover-status" class="cover-status"></div>
+      <div id="cover-title" class="cover-title"></div>
+    </div>
+  </div>
+
+  <div id="idle" class="layer">
+    <div class="center">
+      <h1>Karaoke</h1>
+      <p class="hint">Quét mã bằng camera điện thoại để chọn bài</p>
+      <div class="qr-box"><img id="qr" alt=""></div>
+      <p id="remote-url" class="url"></p>
+    </div>
+  </div>
+
+  <div id="bar" class="bar">
+    <span class="bar-label">Tiếp theo</span><span id="next-text" class="bar-text"></span>
+  </div>
+
+  <div id="now" class="now hidden"><span id="now-text"></span></div>
+
+  <div id="flash" class="flash hidden"></div>
+
+  <div id="start" class="layer overlay">
+    <div class="center">
+      <img class="logo" src="/icon-192.png" alt="">
+      <h1>Karaoke</h1>
+      <p class="hint">Bấm OK trên điều khiển để bắt đầu</p>
+      <button id="start-button" class="button" type="button">Bắt đầu hát</button>
+    </div>
+  </div>
+
+  <div id="standby" class="layer overlay hidden">
+    <div class="center">
+      <h1>Đang phát ở màn hình khác</h1>
+      <p class="hint">Chỉ một màn hình được phát cùng lúc để tiếng không bị đè lên nhau</p>
+      <button id="claim-button" class="button" type="button">Phát ở tivi này</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/tv/socket.io.js"></script>
+  <script src="/tv.js"></script>
+</body>
+</html>

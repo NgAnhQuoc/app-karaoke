@@ -1,0 +1,148 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: "LG Smart UI", Arial, Helvetica, sans-serif;
+}
+
+#player-box, #player-box iframe, #player {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: #000;
+  text-align: center;
+}
+
+.overlay { z-index: 20; background: #0d0b1a; }
+#cover { z-index: 5; }
+#idle { z-index: 4; background: #0d0b1a; }
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 5%;
+  width: 90%;
+  -webkit-transform: translateY(-50%);
+  transform: translateY(-50%);
+}
+
+.hidden { display: none; }
+
+h1 { margin: 0 0 1.5vh; font-size: 7vh; font-weight: bold; }
+.hint { margin: 0 0 3vh; font-size: 3.2vh; color: #b9b6c8; }
+.url { margin: 2.5vh 0 0; font-size: 3vh; color: #b9b6c8; }
+.logo { width: 16vh; height: 16vh; margin-bottom: 2vh; }
+
+.qr-box {
+  display: inline-block;
+  padding: 1.5vh;
+  background: #fff;
+  border-radius: 2vh;
+}
+.qr-box img { display: block; width: 34vh; height: 34vh; }
+
+.button {
+  padding: 2vh 6vh;
+  border: 0.5vh solid transparent;
+  border-radius: 6vh;
+  background: #fa2d48;
+  color: #fff;
+  font-size: 3.6vh;
+  font-weight: bold;
+  font-family: inherit;
+  cursor: pointer;
+}
+.button:focus { outline: none; border-color: #fff; }
+
+.cover-status { margin-bottom: 2vh; font-size: 3.4vh; color: #fa2d48; font-weight: bold; }
+.cover-title { font-size: 5.5vh; font-weight: bold; line-height: 1.3; }
+
+.bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 100%;
+  padding: 1.6vh 3vw;
+  background: rgba(0, 0, 0, 0.72);
+  font-size: 3vh;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-box-sizing: border-box;
+  box-sizing: border-box;
+}
+.bar-label {
+  display: inline-block;
+  margin-right: 1.5vw;
+  padding: 0.4vh 1.4vh;
+  border-radius: 1vh;
+  background: #fa2d48;
+  font-size: 2.4vh;
+  font-weight: bold;
+  vertical-align: middle;
+}
+.bar-text { vertical-align: middle; }
+body.playing .bar { opacity: 0; -webkit-transition: opacity 0.6s; transition: opacity 0.6s; }
+body.playing.show-info .bar { opacity: 1; }
+
+.now {
+  position: absolute;
+  top: 3vh;
+  left: 3vw;
+  z-index: 6;
+  max-width: 80%;
+  padding: 1.2vh 2.4vh;
+  border-radius: 1.2vh;
+  background: rgba(0, 0, 0, 0.72);
+  font-size: 3vh;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 8;
+  width: 36vh;
+  margin: -6vh 0 0 -18vh;
+  padding: 2vh 0;
+  border-radius: 2vh;
+  background: rgba(0, 0, 0, 0.72);
+  font-size: 4vh;
+  font-weight: bold;
+  text-align: center;
+}
+
+.toast {
+  position: absolute;
+  left: 10%;
+  bottom: 12vh;
+  z-index: 30;
+  width: 80%;
+  text-align: center;
+}
+.toast span {
+  display: inline-block;
+  padding: 1.6vh 3.2vh;
+  border-radius: 4vh;
+  background: rgba(40, 40, 44, 0.95);
+  font-size: 3vh;
+}

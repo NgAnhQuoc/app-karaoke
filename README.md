@@ -85,6 +85,14 @@ Nếu Windows hỏi cấp quyền mạng cho Node.js, hãy chọn **Cho phép** 
 | `N` | Qua bài tiếp theo |
 | `Esc` | Thoát toàn màn hình (app desktop) |
 
+## Phát trên Smart TV (LG, Samsung, Sony...)
+1. Tivi kết nối cùng WiFi với máy tính đang mở app Karaoke.
+2. Mở trình duyệt trên tivi, gõ `http://<IP-máy-tính>:3000` (tivi tự chuyển sang trang `/tv`).
+3. Bấm OK để bắt đầu, chọn bài bằng điện thoại.
+
+Phím điều khiển: OK / Play / Pause để dừng hoặc phát, trái / phải tua 10 giây, Channel Up hoặc nút xanh lá để qua bài, nút đỏ để hát lại.
+Trang `/tv` viết cho trình duyệt đời cũ, nhưng xem trên tivi vẫn có quảng cáo YouTube.
+
 ## Chặn quảng cáo
 
 Chỉ có trong app desktop (`npm run desktop`). App chặn quảng cáo theo 3 lớp:
