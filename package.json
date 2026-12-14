@@ -8,7 +8,7 @@
     "start": "node server.js",
     "desktop": "electron electron/main.js",
     "build:mac": "electron-builder --mac dir --arm64 -c.directories.output='dist/mac/${version}'",
-    "release:mac": "electron-builder --mac zip --arm64 --publish never -c.directories.output='dist/mac/${version}'",
+    "release:mac": "electron-builder --mac zip dmg --arm64 --publish never -c.directories.output='dist/mac/${version}'",
     "release:win": "electron-builder --win nsis --x64 --publish never -c.directories.output='dist/windows/${version}'",
     "release:tv": "node scripts/build-tv.js"
   },
@@ -48,6 +48,9 @@
     },
     "nsis": {
       "artifactName": "Karaoke-Setup-${version}.${ext}"
+    },
+    "dmg": {
+      "artifactName": "Karaoke-${version}-arm64.${ext}"
     }
   },
   "productName": "Karaoke",
