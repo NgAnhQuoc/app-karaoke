@@ -54,7 +54,7 @@ function createWindow() {
     title: 'Karaoke',
     icon: APP_ICON,
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, nodeIntegrationInSubFrames: true, preload: WINDOW_PRELOAD },
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, nodeIntegrationInSubFrames: true, backgroundThrottling: false, preload: WINDOW_PRELOAD },
   });
 
   window.webContents.on('did-frame-finish-load', (event, isMainFrame, frameProcessId, frameRoutingId) => {
